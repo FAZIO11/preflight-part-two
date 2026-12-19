@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'self' blob: data: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+    />
+    <title>Preflight · Motion review</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#131618" />
+    <link rel="icon" href="data:," />
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="word">
+        <svg
+          viewBox="0 0 38 34"
+          width="37"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="5"
+        >
+          <path d="M3 28 17 5h16L19 28M10 17h16" /></svg
+        >PREFLIGHT
+      </div>
+      <nav>
+        <button id="work" class="on"><i data-i="Box"></i> Simulation</button
+        ><button id="tests"><i data-i="ListChecks"></i> Test suite</button
+        ><button id="logs">
+          <i data-i="History"></i> Records <small id="count">0</small>
+        </button>
+      </nav>
+      <div class="headend">
+        <button id="help" title="How it works" aria-label="How it works">
+          <i data-i="CircleHelp"></i></button
+        ><button id="full" title="Fullscreen" aria-label="Fullscreen">
+          <i data-i="Maximize"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="stage">
+        <div id="viewport"></div>
+        <div class="scenehead">
+          <div>
+            <div class="eyebrow">
+              <em></em> Digital twin &nbsp;/&nbsp; Simulation only
+            </div>
+            <h2 id="model">KUKA LBR iisy 11</h2>
+          </div>
+          <div class="tools">
+            <button
+              id="top"
+              title="Toggle top view"
+              aria-label="Toggle top view"
+            >
+              <i data-i="View"></i></button
+            ><button id="home" title="Reset view" aria-label="Reset view">
+              <i data-i="Focus"></i></button
+            ><button id="cam"><i data-i="Video"></i> Camera</button>
+          </div>
+        </div>
+        <div id="chip"></div>
+        <div id="hint">Drag the hand to change the plan check</div>
+        <div class="timeline">
+          <div class="timelinehead">
+            <div id="legend"></div>
+            <div class="right">
+              <span id="stamp"></span
+              ><button class="link" id="speed">0.5×</button>
+            </div>
+          </div>
+          <div class="timelinebar">
+            <button
+              id="play"
+              title="Preview in simulation"
+              aria-label="Preview in simulation"
+            >
+              <i data-i="Play"></i>
+            </button>
+            <div class="track">
+              <div id="strip"></div>
+              <input
+                aria-label="Trajectory time"
+                type="range"
+                id="seek"
+                value="0"
+                min="0"
+                max="180"
+              />
+            </div>
+            <button
+              id="jump"
+              title="Go to closest approach"
+              aria-label="Go to closest approach"
+            >
+              <i data-i="Crosshair"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="flow">
+          <label class="eyebrow" for="plan">Test scenario</label>
+          <div class="pick">
+            <select id="plan"></select
+            ><i data-i="ChevronDown"></i>
+          </div>
+          <div id="source"></div>
+          <div id="verdict" aria-live="polite"></div>
+          <div id="metrics"></div>
+          <div id="checks"></div>
+          <div id="action"></div>
+          <div id="options"></div>
+          <div id="reason"></div>
+        </div>
+        <div class="foot">
+          <button id="save"><i data-i="Bookmark"></i> Save check</button
+          ><button id="reset"><i data-i="RotateCcw"></i> Reset</button>
+        </div>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <div class="dialoghead">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close"><i data-i="X"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
