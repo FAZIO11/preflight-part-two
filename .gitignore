@@ -1,0 +1,11 @@
+.env
+.env.*
+node_modules/
+dist/
+.test/
+.local/
+*.log
+.DS_Store
+*.mov
+*.MOV
+*.mp4
