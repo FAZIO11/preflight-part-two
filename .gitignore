@@ -9,3 +9,7 @@ dist/
 *.mov
 *.MOV
 *.mp4
+__pycache__/
+pair.json
+Preflight-*.csv
+*.zip

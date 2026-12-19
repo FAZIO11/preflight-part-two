@@ -15,7 +15,7 @@ const bundle = async (entry, format = "iife") =>
       minify: true,
       bundle: true,
       write: false,
-      loader: { ".bin": "binary", ".woff2": "dataurl" },
+      loader: { ".bin": "binary", ".csv": "text", ".woff2": "dataurl" },
     })
   ).outputFiles[0].text;
 let page = readFileSync("src/index.html", "utf8");

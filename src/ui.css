@@ -755,3 +755,21 @@ th {
     max-width: 100%;
   }
 }
+.runhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+#runs {
+  color: var(--mint);
+  font-size: 13px;
+  gap: 5px;
+  padding: 0 0 4px;
+}
+#runstatus {
+  color: var(--mint);
+}
+#pairing .bar select {
+  border: 1px solid var(--line);
+}

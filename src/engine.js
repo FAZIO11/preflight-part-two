@@ -78,6 +78,9 @@ function pose(q, second) {
 }
 export function check(input) {
   const plan = { ...baseline, ...input };
+  const trace = plan.trace;
+  if (trace && (plan.dual || plan.lift || plan.delay || plan.fault !== "none"))
+    throw Error("Imported motion is read-only.");
   if (
     !(plan.duration >= 1 && plan.duration <= 6) ||
     !Number.isFinite(plan.duration) ||
@@ -116,9 +119,10 @@ export function check(input) {
     add = (type, i, text) => {
       if (!issues[type]) issues[type] = { type, i, text };
     };
-  const total = plan.duration + plan.delay,
-    steps = Math.ceil((STEPS * total) / plan.duration),
-    dt = total / steps;
+  const total = trace ? trace.at(-1).time : plan.duration + plan.delay,
+    steps = trace
+      ? trace.length - 1
+      : Math.ceil((STEPS * total) / plan.duration);
   let nearest = {
       bottle: Infinity,
       hand: Infinity,
@@ -134,10 +138,19 @@ export function check(input) {
     }
   }
   for (let i = 0; i <= steps; i++) {
-    const time = dt * i,
-      arms = [pose(angles(plan, time), false)];
+    const time = trace ? trace[i].time : (total * i) / steps,
+      dt = i ? time - frames[i - 1].time : 0,
+      arms = [pose(trace ? trace[i].q : angles(plan, time), false)];
     if (plan.dual) arms.push(pose(angles(plan, time, true), true));
     const f = { time, arms, blocked: false };
+    if (trace && dt > 0.100001) {
+      add(
+        "gap",
+        i,
+        "The capture has a gap longer than 100 ms. Inspect the missing interval.",
+      );
+      f.blocked = true;
+    }
     for (const [j, arm] of arms.entries()) {
       const prev = frames[i - 1]?.arms[j],
         id = j ? "B" : "A";
@@ -158,9 +171,13 @@ export function check(input) {
         }
         if (prev && Math.abs(a - prev.q[k]) / dt > vmax[k] + 1e-4) {
           add(
-            "joint",
+            trace ? "rate" : "joint",
             i,
-            "Arm " + id + " · J" + (k + 1) + " exceeds its speed limit.",
+            trace
+              ? "J" +
+                  (k + 1) +
+                  " changes faster than the reference limit between samples. Verify capture timing."
+              : "Arm " + id + " · J" + (k + 1) + " exceeds its speed limit.",
           );
           f.blocked = true;
         }
@@ -267,7 +284,7 @@ export function check(input) {
   };
 }
 export function replan(r) {
-  if (r.ok || r.plan.fault === "joint") return null;
+  if (r.plan.trace || r.ok || r.plan.fault === "joint") return null;
   const trials = r.plan.dual
     ? [0.35, 0.7, 1, 1.5].map((x) => ({ delay: x * r.plan.duration }))
     : [];

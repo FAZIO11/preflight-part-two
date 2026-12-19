@@ -1,3 +1,5 @@
+import { runDialog } from "./import-run.js";
+import { closestFrame } from "./trace.js";
 import {
   Box,
   ListChecks,
@@ -146,9 +148,9 @@ function stop() {
 }
 function seek(t) {
   time = t;
-  const i = Math.round((t / r.total) * (r.frames.length - 1));
+  const i = closestFrame(r.frames, t);
   scene?.at(i);
-  $("seek").value = i;
+  $("seek").value = r.plan.trace ? Math.round(t * 1000) : i;
   $("stamp").textContent = t.toFixed(2) + " / " + r.total.toFixed(2) + " s";
 }
 function preview() {
@@ -163,7 +165,11 @@ $("jump").onclick = () => {
 };
 $("seek").oninput = (e) => {
   stop();
-  seek(r.frames[Number(e.target.value)].time);
+  seek(
+    r.plan.trace
+      ? Math.min(r.total, Number(e.target.value) / 1000)
+      : r.frames[Number(e.target.value)].time,
+  );
 };
 $("speed").onclick = () => {
   rate = rate === 0.5 ? 1 : rate === 1 ? 0.25 : 0.5;
@@ -213,7 +219,9 @@ function evidence(result) {
 function review() {
   const { plan, frames, issues, nearest, first, events, ok } = r;
   $("model").textContent = plan.dual ? "Two LBR iisy arms" : "KUKA LBR iisy 11";
-  $("source").textContent = source;
+  $("source").textContent = plan.trace
+    ? recorded.name + " · " + source
+    : source;
   if (still) {
     const img = new Image();
     img.src = still;
@@ -225,6 +233,10 @@ function review() {
     : plan.hand
       ? "Drag the hand to recheck  ·  Scroll to zoom"
       : "Drag to orbit  ·  Scroll to zoom";
+  $("save").innerHTML = plan.trace
+    ? icon("Download") + "Export review"
+    : icon("Bookmark") + "Save check";
+  if (plan.trace) return traceReview();
   const reason = ok
     ? "Checks passed"
     : {
@@ -423,6 +435,105 @@ function review() {
   html("strip", strip);
   $("seek").max = frames.length - 1;
 }
+function traceReview() {
+  const { plan, frames, total, issues, events, nearest } = r;
+  const kind = plan.hand ? "hand" : "bottle";
+  const risk =
+    issues[kind] || issues.table || issues.joint || issues.rate || issues.gap;
+  r.focus = risk?.i ?? events[kind].i;
+  $("model").textContent = "iisy 11 · Reference replay";
+  const fmt = (t) => t.toFixed(3) + " s";
+  const description = risk
+    ? risk.text +
+      (risk.type === "bottle" ? "" : " (" + fmt(frames[risk.i].time) + ")")
+    : "No flags at the captured poses. Motion between samples remains unknown.";
+  html(
+    "verdict",
+    '<h2 class="' +
+      (risk ? "bad" : "") +
+      '">' +
+      icon("TriangleAlert") +
+      (risk ? "Review flagged" : "Review only") +
+      "</h2><p>" +
+      description +
+      "</p>",
+  );
+  html(
+    "metrics",
+    "<div><span>" +
+      (plan.hand ? "Hand" : "Bottle") +
+      (nearest[kind] < 0 ? " overlap" : " clearance") +
+      "</span><strong>" +
+      cm(Math.abs(nearest[kind])) +
+      " <i>cm</i></strong></div><div><span>Recorded poses</span><strong>" +
+      frames.length +
+      "</strong></div>",
+  );
+  const types = [
+    ["joint", "Joint positions"],
+    ["table", "Table plane"],
+    [kind, plan.hand ? "Hand proximity" : "Bottle contact"],
+    ["rate", "Rate estimate"],
+    ["gap", "Gaps over 100 ms"],
+  ];
+  html(
+    "checks",
+    types
+      .map(
+        ([k, label]) =>
+          '<div class="panelrow">' +
+          label +
+          (issues[k]
+            ? '<button class="link bad" data-jump="' +
+              issues[k].i +
+              '">' +
+              fmt(frames[issues[k].i].time) +
+              " ↗</button>"
+            : "<span>No flag</span>") +
+          "</div>",
+      )
+      .join(""),
+  );
+  document.querySelectorAll("[data-jump]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        stop();
+        seek(frames[+b.dataset.jump].time);
+      }),
+  );
+  html(
+    "action",
+    '<button class="primary" id="replayRun">' +
+      icon("Play") +
+      'Replay capture</button><p class="note">Review only · ' +
+      fmt(total) +
+      " · Tool and cell unverified. Use Camera to check another point.</p>",
+  );
+  $("replayRun").onclick = () => {
+    seek(0);
+    preview();
+  };
+  html("reason", "");
+  html("legend", "Recorded samples · " + (risk ? "Flags in red" : "No flags"));
+  html(
+    "strip",
+    frames
+      .map((f, i) =>
+        f.blocked
+          ? '<div style="left:' +
+            (100 * (frames[i - 1]?.time || 0)) / total +
+            "%;width:" +
+            Math.max(
+              0.3,
+              (100 * (f.time - (frames[i - 1]?.time || 0))) / total,
+            ) +
+            '%"></div>'
+          : "",
+      )
+      .join(""),
+  );
+  $("seek").max = Math.ceil(total * 1000);
+}
 function draw() {
   clearTimeout(timer);
   $("toast").textContent = "";
@@ -441,7 +552,9 @@ function evaluate(p) {
 function controls() {
   const marker = state.hand || state.bottle;
   const sliders = [
-    ["duration", "Duration", 1, 6, 0.1, state.duration, "s"],
+    ...(state.trace
+      ? []
+      : [["duration", "Duration", 1, 6, 0.1, state.duration, "s"]]),
     ...(marker
       ? [
           ["x", "Depth", 24, 100, 0.1, marker[0] * 100, "cm"],
@@ -476,13 +589,34 @@ function controls() {
       evaluate(state);
     };
 }
+let recorded = null;
+const runIndex = examples.length;
 function load(i) {
+  if (i === runIndex && recorded) {
+    source = "Demo hand";
+    still = null;
+    $("plan").value = runIndex;
+    evaluate({ trace: recorded.trace, hand: [0.64, 0, 0.06] });
+    controls();
+    return;
+  }
   source = i === 0 ? "Manual hand · demo rule" : "Simulation preset";
   still = null;
   $("plan").value = i;
   evaluate(structuredClone(examples[i][1]));
   controls();
 }
+$("runs").onclick = () => {
+  popup("iiQWorks.Sim review", "");
+  cleanup = runDialog($("body"), (trace, name) => {
+    recorded = { trace, name };
+    if (!$("plan").options[runIndex])
+      $("plan").add(new Option("iiQWorks.Sim replay", runIndex));
+    $("modal").close();
+    load(runIndex);
+    scene?.home();
+  });
+};
 examples.forEach(([title], i) => $("plan").add(new Option(title, i)));
 $("plan").onchange = () => load(+$("plan").value);
 $("reset").onclick = () => {
@@ -495,8 +629,11 @@ $("cam").onclick = () => {
     $("modal").close();
     source = mode;
     still = snap;
-    $("plan").value = bottle ? "5" : "0";
-    evaluate(bottle ? { bottle: p.slice(0, 2), hand: null } : { hand: p });
+    if (!state.trace) $("plan").value = bottle ? "5" : "0";
+    evaluate({
+      trace: state.trace,
+      ...(bottle ? { bottle: p.slice(0, 2), hand: null } : { hand: p }),
+    });
     controls();
   });
 };
@@ -526,7 +663,23 @@ function save(kind) {
   }
 }
 $("save").onclick = () =>
-  toast(save("Review") ? "Check saved to Records" : "Saved in memory only");
+  r.plan.trace
+    ? download("preflight-simulation-review.json", {
+        mode: "Recorded simulation only, unverified iisy 11 reference geometry",
+        recording: recorded.name,
+        source,
+        poseCount: r.frames.length,
+        durationSeconds: r.total,
+        markerMetres: r.plan.hand || r.plan.bottle,
+        markerType: r.plan.hand ? "hand" : "bottle",
+        issues: Object.values(r.issues).map((x) => ({
+          ...x,
+          seconds: r.frames[x.i].time,
+        })),
+        nearestMetres: r.nearest,
+        trajectory: r.plan.trace,
+      })
+    : toast(save("Review") ? "Check saved to Records" : "Saved in memory only");
 function download(file, data) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(

@@ -293,14 +293,24 @@ export function createScene(el, onMove, onFinish) {
     const points = frames
       .map((f) => f.arms[j].tip)
       .filter((v, i, ps) => !i || v.distanceTo(ps[i - 1]) > 0.000001);
+    if (points.length < 2) return;
     const curve = new T.CatmullRomCurve3(points);
-    const tube = mesh(
-      lines,
-      new T.TubeGeometry(curve, 150, old ? 0.003 : 0.0055, 8, false),
-      flat(color, old ? 0.6 : 1),
-    );
-    tube.material.depthTest = false;
-    tube.renderOrder = 3;
+    if (current.plan.trace) {
+      const line = new T.Line(
+        new T.BufferGeometry().setFromPoints(points),
+        new T.LineBasicMaterial({ color, depthTest: false }),
+      );
+      line.renderOrder = 3;
+      lines.add(line);
+    } else {
+      const tube = mesh(
+        lines,
+        new T.TubeGeometry(curve, 150, old ? 0.003 : 0.0055, 8, false),
+        flat(color, old ? 0.6 : 1),
+      );
+      tube.material.depthTest = false;
+      tube.renderOrder = 3;
+    }
     for (const p of [points[0], points.at(-1)]) {
       mesh(
         lines,
@@ -425,6 +435,7 @@ export function createScene(el, onMove, onFinish) {
       renderer.render(world, camera);
       const visible =
         frame === current.focus &&
+        !current.plan.trace &&
         (current.plan.hand || current.plan.dual || current.plan.bottle);
       marker.hidden = !visible;
       if (visible) {

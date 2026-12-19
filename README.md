@@ -8,6 +8,10 @@ Preflight checks a proposed movement, shows the closest approach and explains wh
 
 [![A raised transfer increases the modelled hand clearance from 4.1 cm to 24.2 cm](docs/alternate-path.jpg)](https://fazio11.github.io/preflight-part-two/)
 
+## Review an iiQWorks.Sim run
+
+Open **KUKA run → Try 466 saved poses** or import a simulator CSV. The [two-laptop setup guide](docs/Windows.md) covers the Windows capture tool, one-use private transfer to a Mac and offline fallback. Camera markers work on captured motion. Captures have no approval or reroute commands. The iisy 11 reference geometry differs from the supplied iisy 6 sample cell.
+
 ## Show it in a minute
 
 1. Start on **Hand nearby**. Point to 4.1 cm at 0.98 m/s. Scrub across the red part of the timeline. Drag the hand and watch the verdict change. **Reset** restores the reference case.

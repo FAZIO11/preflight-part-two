@@ -1,3 +1,7 @@
+import { bridgeHandler } from "./bridge/receiver.mjs";
+const bridge = bridgeHandler(
+  process.env.PREFLIGHT_LOOPBACK_TEST === "1" ? () => ["127.0.0.1"] : undefined,
+);
 import "./build.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -22,6 +26,27 @@ createServer(async (req, res) => {
   if (!["127.0.0.1:" + port, "localhost:" + port].includes(req.headers.host))
     return fail(403);
   const path = req.url.split("?")[0];
+  if (path === "/bridge" && req.method === "POST") {
+    if (
+      req.headers.origin !== "http://" + req.headers.host ||
+      req.headers["content-type"] !== "application/json"
+    )
+      return fail(403);
+    if (!(Number(req.headers["content-length"]) < 1024)) return fail(413);
+    try {
+      let body = "";
+      for await (const c of req) body += c;
+      const data = await bridge(JSON.parse(body));
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      });
+      res.end(JSON.stringify(data));
+    } catch {
+      fail(400);
+    }
+    return;
+  }
   if (path === "/reason" && req.method === "POST") {
     if (req.headers.origin !== "http://" + req.headers.host) return fail(403);
     try {
@@ -69,6 +94,7 @@ createServer(async (req, res) => {
     res.writeHead(200, {
       "Content-Type": mime[extname(file)] || "application/octet-stream",
       "Cache-Control": "no-cache",
+      "X-Frame-Options": "DENY",
       "Content-Length": blob.length,
     });
     res.end(blob);
