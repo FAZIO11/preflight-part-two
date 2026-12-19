@@ -773,3 +773,158 @@ th {
 #pairing .bar select {
   border: 1px solid var(--line);
 }
+.endpoint {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, 9px);
+  font: 700 14px Space;
+  background: #141a1e;
+  color: #e6f2ed;
+  border: 1px solid #9aa9af;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#pickRoute {
+  font-size: clamp(27px, 2.1vw, 36px);
+  margin: 14px 0 8px;
+}
+#pairStats {
+  margin: 20px 0 15px;
+}
+.choice {
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  width: 100%;
+  margin: 6px 0;
+  min-height: 47px;
+  padding: 9px 13px;
+  gap: 6px;
+  font-size: 14px;
+}
+.choice strong {
+  white-space: pre;
+  letter-spacing: -0.3px;
+}
+.choice span {
+  font-size: 13px;
+}
+.choice.seen {
+  background: #222a30;
+  border-color: #687983;
+}
+.boxline,
+#boxSource,
+.boxbuttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.boxline {
+  border-top: 1px solid var(--line);
+  margin: 22px 0 4px;
+  padding-top: 16px;
+}
+.boxline h3 {
+  font: 600 20px Space;
+}
+.boxline .link {
+  font-size: 12px;
+}
+#boxSource {
+  color: var(--low);
+  font-size: 13px;
+  min-height: 24px;
+  margin: 6px 0 12px;
+}
+#boxSource img {
+  width: 105px;
+  border-radius: 6px;
+}
+.boxbuttons button {
+  flex: auto;
+}
+#routeNames {
+  font-size: 13px;
+  font-weight: 650;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.runfile {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0;
+  font-weight: 600;
+}
+.runfile input {
+  font-size: 14px;
+  max-width: 100%;
+}
+.runfile input::file-selector-button {
+  background: #272f36;
+  color: var(--fg);
+  border: 1px solid #49535a;
+  padding: 8px 12px;
+  margin-right: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+@media (max-width: 990px) {
+  nav button {
+    padding: 7px;
+    gap: 5px;
+  }
+  nav {
+    gap: 4px;
+  }
+  .word {
+    font-size: 20px;
+  }
+  .headend {
+    width: auto;
+  }
+}
+@media (max-width: 580px) {
+  nav button svg {
+    display: none;
+  }
+  nav button {
+    padding: 4px 1px;
+    font-size: 12px;
+  }
+  #count {
+    display: none;
+  }
+  .endpoint {
+    font-size: 12px;
+    height: 22px;
+    width: 22px;
+  }
+  .scenehead h2 {
+    max-width: 155px;
+  }
+  .scenehead .eyebrow {
+    max-width: 155px;
+  }
+}
+@media (max-height: 800px) {
+  #pickRoute {
+    margin: 10px 0 6px;
+  }
+  #pairStats {
+    margin: 13px 0;
+  }
+  .boxline {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+  #routeNames {
+    margin-top: 14px;
+  }
+}

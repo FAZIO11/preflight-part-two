@@ -8,6 +8,10 @@ Preflight checks a proposed movement, shows the closest approach and explains wh
 
 [![A raised transfer increases the modelled hand clearance from 4.1 cm to 24.2 cm](docs/alternate-path.jpg)](https://fazio11.github.io/preflight-part-two/)
 
+## Route demo
+
+[Compare A-to-B routes with a pink-tagged foam box](https://fazio11.github.io/preflight-part-two/#routes). Rehearse with the built-in paths or load two simulator captures. The camera locates a single bright pink marker on a separate table between previews. [Camera setup and limitations](docs/Route-demo.md).
+
 ## Review an iiQWorks.Sim run
 
 Open **KUKA run → Try 466 saved poses** or import a simulator CSV. The [two-laptop setup guide](docs/Windows.md) covers the Windows capture tool, one-use private transfer to a Mac and offline fallback. Camera markers work on captured motion. Captures have no approval or reroute commands. The iisy 11 reference geometry differs from the supplied iisy 6 sample cell.
@@ -58,4 +62,4 @@ The ten synthetic scenarios exercise five controls and five planted faults. The 
 
 ## Provenance
 
-Based on [the team’s earlier work](https://github.com/fakrulislam0085/Hack-the-Future/tree/7847b45/drafts) and [KUKA robot descriptions](https://github.com/kroshu/kuka_robot_descriptions). The LBR iisy 11 R1300 is a reference model. The exact variant and tooling at the venue are unconfirmed. Visual meshes are repacked as indexed geometry with 0.1 mm quantisation and separate orange caps. See [packing script](assets/pack.py) and [Apache licence](assets/LICENSE-Apache-2.0.txt). No affiliation with KUKA. The 466 recorded poses check forward kinematics only. The browser uses Three.js, MediaPipe, Lucide, Manrope and Space Grotesk. The build includes licence notices in dist/NOTICE.txt.
+Based on [the team’s earlier work](https://github.com/fakrulislam0085/Hack-the-Future/tree/7847b45/drafts) and [KUKA robot descriptions](https://github.com/kroshu/kuka_robot_descriptions). The LBR iisy 11 R1300 is a reference model. The photographed venue arm is an LBR iisy 6 R1300. Its tooling and world coordinates are unverified. Visual meshes are repacked as indexed geometry with 0.1 mm quantisation and separate orange caps. See [packing script](assets/pack.py) and [Apache licence](assets/LICENSE-Apache-2.0.txt). No affiliation with KUKA. The 466 recorded poses check forward kinematics only. The browser uses Three.js, MediaPipe, Lucide, Manrope and Space Grotesk. The build includes licence notices in dist/NOTICE.txt.

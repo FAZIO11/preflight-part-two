@@ -202,6 +202,18 @@ export function createScene(el, onMove, onFinish) {
       );
       bolt.rotation.x = Math.PI / 2;
     }
+  const box = new T.Group();
+  world.add(box);
+  rounded(box, solid(0xe6c781, 0.88, 0), 0, 0, 0.5, 1, 1, 1, 0.04);
+  rounded(box, solid(0xf41493, 0.8, 0), 0, 0, 1.003, 0.44, 0.44, 0.009, 0.003);
+  const endpoints = ["A", "B"].map((name) => {
+    const label = document.createElement("span");
+    label.className = "endpoint";
+    label.textContent = name;
+    label.hidden = true;
+    el.appendChild(label);
+    return label;
+  });
   const bottle = new T.Group();
   world.add(bottle);
   function cylinder(z, h, r1, r2, mat) {
@@ -339,6 +351,11 @@ export function createScene(el, onMove, onFinish) {
     }
     bench.scale.x = dual ? 1.44 : 1;
     bench.position.x = dual ? 0.675 : 0.374;
+    box.visible = !!r.plan.box;
+    if (box.visible) {
+      box.position.set(...r.plan.box.center, 0);
+      box.scale.set(...r.plan.box.size);
+    }
     hand.visible = !!r.plan.hand;
     bottle.visible = !!r.plan.bottle;
     zone.visible = hand.visible || bottle.visible;
@@ -433,6 +450,15 @@ export function createScene(el, onMove, onFinish) {
       if (!dirty || !current) return;
       dirty = false;
       renderer.render(world, camera);
+      endpoints.forEach((label, i) => {
+        const v = current.frames
+          .at(i ? -1 : 0)
+          .arms[0].tip.clone()
+          .project(camera);
+        label.hidden = !current.plan.compare || v.z > 1 || v.z < -1;
+        label.style.left = (v.x + 1) * 50 + "%";
+        label.style.top = (1 - v.y) * 50 + "%";
+      });
       const visible =
         frame === current.focus &&
         !current.plan.trace &&

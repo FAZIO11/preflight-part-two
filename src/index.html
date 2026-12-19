@@ -29,6 +29,7 @@
       </div>
       <nav>
         <button id="work" class="on"><i data-i="Box"></i> Simulation</button
+        ><button id="duo"><i data-i="Route"></i> Route demo</button
         ><button id="tests"><i data-i="ListChecks"></i> Test suite</button
         ><button id="logs">
           <i data-i="History"></i> Records <small id="count">0</small>
@@ -103,7 +104,66 @@
           </div>
         </div>
       </section>
-      <aside>
+      <aside id="comparison" hidden>
+        <div class="flow" id="demoPanel">
+          <div class="eyebrow">Route comparison &nbsp; / &nbsp; A → B</div>
+          <h2 id="pickRoute" aria-live="polite"></h2>
+          <p id="whyRoute"></p>
+          <div id="pairStats"></div>
+          <button id="previewRoute" class="primary"></button>
+          <div class="boxline">
+            <h3>Foam box</h3>
+            <button class="link" id="emptyBox">Clear simulation</button>
+          </div>
+          <div id="boxSource"></div>
+          <div class="boxbuttons">
+            <button id="pictureBox" class="sub">
+              <i data-i="Video"></i> Camera</button
+            ><button id="exampleBox" class="sub">Add sample box</button>
+          </div>
+          <details id="dims">
+            <summary id="sizeTitle">Box size</summary>
+            <label
+              >Depth<input
+                id="depthCm"
+                type="range"
+                min="2"
+                max="50"
+                value="14" /><output></output
+            ></label>
+            <label
+              >Width<input
+                id="widthCm"
+                type="range"
+                min="2"
+                max="50"
+                value="16" /><output></output
+            ></label>
+            <label
+              >Height<input
+                id="heightCm"
+                type="range"
+                min="2"
+                max="60"
+                value="22" /><output></output
+            ></label>
+            <p>
+              Estimated size in cm. Depth points away from the base. The box is
+              aligned to the table.
+            </p>
+          </details>
+          <div id="routeNames"></div>
+          <p class="note">
+            Simulation only. The venue iisy 6 and gripper differ from this iisy
+            11 model. Only the venue operator can authorise physical motion.
+          </p>
+        </div>
+        <div class="foot">
+          <button id="selectRuns">Load two CSVs</button
+          ><button id="resetDemo">Rehearsal</button>
+        </div>
+      </aside>
+      <aside id="normal">
         <div class="flow">
           <div class="runhead">
             <label class="eyebrow" for="plan">Test scenario</label

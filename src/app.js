@@ -1,3 +1,4 @@
+import { routeDemo } from "./route-demo.js";
 import { runDialog } from "./import-run.js";
 import { closestFrame } from "./trace.js";
 import {
@@ -129,7 +130,77 @@ $("full").onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen?.();
-$("work").onclick = () => scene?.home();
+let comparing = false;
+function routeMode(enabled) {
+  comparing = enabled;
+  $("comparison").hidden = !enabled;
+  $("normal").hidden = enabled;
+  $("work").classList.toggle("on", !enabled);
+  $("duo").classList.toggle("on", enabled);
+}
+const routes = routeDemo({
+  open: popup,
+  photo: (apply) => {
+    popup("Locate the foam box", "");
+    cleanup = camera(
+      $("body"),
+      (...args) => {
+        $("modal").close();
+        apply(...args);
+      },
+      true,
+    );
+  },
+  play: () => {
+    seek(0);
+    preview();
+  },
+  show: (result, other, index, label) => {
+    stop();
+    clearTimeout(timer);
+    $("toast").textContent = "";
+    r = result;
+    original = other;
+    revision++;
+    r.plan.compare = true;
+    $("model").textContent = "A → B · iisy 11 reference";
+    $("hint").textContent = "Simulation only  ·  Drag to orbit";
+    $("legend").textContent = other
+      ? "Red · Route 1     /     Mint · " + label
+      : label + " · Simulation";
+    $("strip").replaceChildren();
+    for (let i = 0; i < r.frames.length; i++) {
+      const f = r.frames[i];
+      if (!f.blocked) continue;
+      const span = document.createElement("div");
+      span.style.left = (100 * (r.frames[i - 1]?.time || 0)) / r.total + "%";
+      span.style.width =
+        Math.max(
+          0.3,
+          (100 * (f.time - (r.frames[i - 1]?.time || 0))) / r.total,
+        ) + "%";
+      $("strip").append(span);
+    }
+    $("seek").max = r.plan.trace
+      ? Math.ceil(r.total * 1000)
+      : r.frames.length - 1;
+    scene?.draw(r, other);
+    seek(r.frames[index].time);
+  },
+});
+function enterDemo() {
+  routeMode(true);
+  routes.draw();
+  scene?.home();
+}
+$("duo").onclick = enterDemo;
+$("work").onclick = () => {
+  if (comparing) {
+    routeMode(false);
+    load(0);
+  }
+  scene?.home();
+};
 $("top").onclick = () => scene?.top();
 $("home").onclick = () => scene?.home();
 $("help").onclick = () =>
@@ -138,7 +209,7 @@ $("help").onclick = () =>
     `
 <p>Drag the hand or take a camera snapshot. Each edit discards the previous approval. Red sections on the timeline are frames that violate a rule. Scrub to inspect them.</p>
 <h3>Review, reroute, replay</h3><p>Try a raised path or stagger two arms. Every candidate goes through the same checks. Approval only plays a simulated preview. Nothing connects to a controller.</p>
-<h3>Demonstration rules</h3><p>Check sampled joint positions and rates, approximate link contact with the tabletop and hand, and a fast pass within 20 cm above 0.25 m/s. A second arm adds a 2 cm separation rule. These illustrative thresholds are not safety standards.</p>
+<h3>Route demo</h3><p>Preview the direct route. Add a foam box between runs or use the camera to locate a single pink tag. The comparison flags modelled gaps of 2 cm or less. A missing tag never establishes clearance. Use Load two CSVs for recorded alternatives. All previews stay in simulation.</p><h3>Demonstration rules</h3><p>Check sampled joint positions and rates, approximate link contact with the tabletop and hand, and a fast pass within 20 cm above 0.25 m/s. A second arm adds a 2 cm separation rule. These illustrative thresholds are not safety standards.</p>
 <h3>Known limits</h3><p>The iisy 11 R1300 model uses simplified link capsules and a spherical palm proxy. The bottle is a manually placed 25 cm tall capsule. No continuous collision check, self-collision, finger geometry, full-body tracking or certified safeguards. A snapshot is invalid when the scene changes. Never rely on this demo for physical movement.</p>
 <h3>Data</h3><p>Frames stay on this device. Saved checks contain coordinates and results, no camera images. On the local server, optional AI paraphrases a failed rule. The geometry engine alone sets the result.</p>`,
   );
@@ -535,6 +606,7 @@ function traceReview() {
   $("seek").max = Math.ceil(total * 1000);
 }
 function draw() {
+  routeMode(false);
   clearTimeout(timer);
   $("toast").textContent = "";
   revision++;
@@ -624,6 +696,7 @@ $("reset").onclick = () => {
   scene?.home();
 };
 $("cam").onclick = () => {
+  if (comparing) return routes.capture();
   popup("Camera input", "");
   cleanup = camera($("body"), (p, mode, snap, bottle) => {
     $("modal").close();
@@ -786,4 +859,8 @@ try {
     "3D view requires WebGL 2. Try Chrome with hardware acceleration.";
 }
 load(0);
+if (location.hash === "#routes") enterDemo();
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#routes") enterDemo();
+});
 requestAnimationFrame(tick);

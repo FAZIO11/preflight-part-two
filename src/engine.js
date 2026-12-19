@@ -1,3 +1,4 @@
+import { boxGap } from "./obstacle.js";
 import { Vector3, Line3 } from "three";
 import { fk, point, limits, vmax } from "./kinematics.js";
 export const STEPS = 180;
@@ -113,6 +114,18 @@ export function check(input) {
     new Vector3(...plan.bottle, 0.205),
     0.045,
   ];
+  if (plan.box) {
+    const { center, size } = plan.box;
+    if (
+      !Array.isArray(center) ||
+      center.length !== 2 ||
+      !center.every(Number.isFinite) ||
+      !Array.isArray(size) ||
+      size.length !== 3 ||
+      !size.every((v) => Number.isFinite(v) && v >= 0.01 && v <= 1)
+    )
+      throw Error("Invalid obstacle geometry.");
+  }
   const frames = [],
     hands = plan.hand ? [new Vector3(...plan.hand)] : [];
   const issues = {},
@@ -124,6 +137,7 @@ export function check(input) {
       ? trace.length - 1
       : Math.ceil((STEPS * total) / plan.duration);
   let nearest = {
+      box: Infinity,
       bottle: Infinity,
       hand: Infinity,
       table: Infinity,
@@ -201,6 +215,22 @@ export function check(input) {
             ? Math.max(a.distanceTo(old[0]), b.distanceTo(old[1])) / dt
             : 0;
         maxSpeed = Math.max(maxSpeed, speed);
+        if (plan.box) {
+          const dist = boxGap(a, b, r, plan.box);
+          record("box", dist, i, link, speed);
+          if (dist <= 0.02) {
+            add(
+              "box",
+              i,
+              "The " +
+                name.toLowerCase() +
+                (dist <= 0
+                  ? " intersects the box."
+                  : " comes within 2 cm of the box."),
+            );
+            f.blocked = true;
+          }
+        }
         if (bottle) {
           const dist = gap([a, b, r], bottle);
           record("bottle", dist, i, link, speed);
@@ -261,13 +291,15 @@ export function check(input) {
       events[first?.type]?.i ??
       first?.i ??
       events[
-        plan.dual
-          ? "arms"
-          : plan.hand
-            ? "hand"
-            : plan.bottle
-              ? "bottle"
-              : "table"
+        plan.box
+          ? "box"
+          : plan.dual
+            ? "arms"
+            : plan.hand
+              ? "hand"
+              : plan.bottle
+                ? "bottle"
+                : "table"
       ]?.i ??
       0;
   return {
